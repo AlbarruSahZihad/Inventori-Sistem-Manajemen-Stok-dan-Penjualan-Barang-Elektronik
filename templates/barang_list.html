@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Barang{% endblock %}
+{% block isi %}
+<div class="page-header">
+  <div>
+    <h4>Daftar Barang</h4>
+    <div class="subtitle">{{ daftar|length }} barang ditemukan</div>
+  </div>
+  <div class="no-print d-flex gap-2">
+    {% if pengguna.boleh('laporan_stok') %}
+      <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('barang.export_csv') }}">
+        <i class="bi bi-download me-1"></i> Ekspor CSV
+      </a>
+    {% endif %}
+    {% if pengguna.boleh('kelola_barang') %}
+      <a class="btn btn-primary btn-sm" href="{{ url_for('barang.tambah') }}">
+        <i class="bi bi-plus-lg me-1"></i> Tambah Barang
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+<form class="row g-2 mb-3 no-print" method="get">
+  <div class="col-md-5">
+    <div class="input-group">
+      <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+      <input name="q" value="{{ q }}" class="form-control border-start-0" placeholder="Cari kode atau nama barang">
+    </div>
+  </div>
+  <div class="col-md-3">
+    <select name="jenis" class="form-select">
+      <option value="">Semua jenis</option>
+      {% for j in ['Laptop', 'HP', 'Aksesori'] %}
+      <option value="{{ j }}" {{ 'selected' if j == jenis }}>{{ j }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-auto"><button class="btn btn-secondary"><i class="bi bi-funnel me-1"></i> Filter</button></div>
+</form>
+
+<div class="card"><div class="table-responsive">
+<table class="table table-hover align-middle mb-0">
+  <thead>
+    <tr><th>Kode</th><th>Nama</th><th>Jenis</th><th>Keterangan</th><th class="text-end">Harga</th>
+        <th class="text-end">Stok</th><th>Status</th>{% if pengguna.boleh('kelola_barang') %}<th class="no-print"></th>{% endif %}</tr>
+  </thead>
+  <tbody>
+  {% for b in daftar %}
+    <tr>
+      <td><code class="text-primary fw-semibold">{{ b.kode }}</code></td>
+      <td class="fw-medium">{{ b.nama }}</td>
+      <td><span class="badge text-bg-light">{{ b.JENIS }}</span></td>
+      <td class="text-muted small">{{ b.get_keterangan() }}</td>
+      <td class="text-end fw-semibold">{{ b.harga|rupiah }}</td>
+      <td class="text-end">{{ b.stok }}</td>
+      <td><span class="badge text-bg-{{ {'aman': 'success', 'menipis': 'warning', 'habis': 'danger'}[b.status()] }}">{{ b.status() }}</span></td>
+      {% if pengguna.boleh('kelola_barang') %}
+      <td class="text-end text-nowrap no-print">
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('barang.ubah', kode=b.kode) }}"><i class="bi bi-pencil"></i></a>
+        <form method="post" action="{{ url_for('barang.hapus', kode=b.kode) }}" class="d-inline"
+              onsubmit="return confirm('Hapus {{ b.nama }}?')">
+          <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+        </form>
+      </td>
+      {% endif %}
+    </tr>
+  {% else %}
+    <tr><td colspan="8" class="text-center text-muted py-5">
+      <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+      Tidak ada barang yang cocok.
+    </td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div></div>
+{% endblock %}

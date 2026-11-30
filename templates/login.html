@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Masuk{% endblock %}
+{% block isi %}
+<div class="row justify-content-center align-items-center" style="min-height: 80vh;">
+  <div class="col-md-8 col-lg-7 col-xl-6">
+    <div class="card shadow-lg overflow-hidden" style="border-radius: 20px;">
+      <div class="row g-0">
+        <div class="col-md-6 d-none d-md-flex flex-column justify-content-between p-4"
+             style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); color: #fff;">
+          <div>
+            <i class="bi bi-box-seam-fill fs-2"></i>
+            <h4 class="fw-bold mt-3 mb-2">Maju Jaya<br>Elektronik</h4>
+            <p class="opacity-75 small">Sistem Manajemen Stok &amp; Penjualan</p>
+          </div>
+          <ul class="list-unstyled small opacity-75 mb-0">
+            <li class="mb-2"><i class="bi bi-check-circle me-1"></i> Kelola stok real-time</li>
+            <li class="mb-2"><i class="bi bi-check-circle me-1"></i> Laporan penjualan</li>
+            <li><i class="bi bi-check-circle me-1"></i> Multi pengguna</li>
+          </ul>
+        </div>
+        <div class="col-md-6">
+          <div class="p-4 p-lg-5">
+            <h4 class="fw-bold mb-1">Selamat datang</h4>
+            <p class="text-muted small mb-4">Masuk ke akun Anda</p>
+            <form method="post">
+              <div class="mb-3">
+                <label class="form-label">Username</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light border-end-0"><i class="bi bi-person"></i></span>
+                  <input name="username" class="form-control border-start-0" required autofocus>
+                </div>
+              </div>
+              <div class="mb-4">
+                <label class="form-label">Password</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light border-end-0"><i class="bi bi-lock"></i></span>
+                  <input name="password" type="password" class="form-control border-start-0" required>
+                </div>
+              </div>
+              <button class="btn btn-primary w-100 py-2 fw-semibold">
+                <i class="bi bi-box-arrow-in-right me-1"></i> Masuk
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

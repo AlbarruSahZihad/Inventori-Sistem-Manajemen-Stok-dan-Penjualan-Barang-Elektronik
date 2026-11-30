@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Riwayat Stok{% endblock %}
+{% block isi %}
+<h4 class="mb-3">Riwayat Perubahan Stok</h4>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-4"><input name="kode" value="{{ kode }}" class="form-control" placeholder="Filter kode barang"></div>
+  <div class="col-auto"><button class="btn btn-secondary">Filter</button></div>
+</form>
+<div class="card"><div class="table-responsive">
+<table class="table table-sm align-middle mb-0">
+  <thead class="table-light">
+    <tr><th>Waktu</th><th>Barang</th><th>Jenis</th><th class="text-end">Perubahan</th>
+        <th class="text-end">Stok akhir</th><th>Oleh</th><th>Keterangan</th></tr>
+  </thead>
+  <tbody>
+  {% for r in baris %}
+    <tr>
+      <td>{{ r.waktu|tgl }}</td>
+      <td>{{ r.nama or r.kode_barang }}<div class="small text-muted">{{ r.kode_barang }}</div></td>
+      <td><span class="badge text-bg-{{ {'masuk': 'success', 'terjual': 'primary', 'penyesuaian': 'warning'}.get(r.jenis_perubahan, 'secondary') }}">{{ r.jenis_perubahan }}</span></td>
+      <td class="text-end">{{ '%+d' % r.jumlah }}</td>
+      <td class="text-end">{{ r.stok_akhir }}</td>
+      <td>{{ r.username or '-' }}</td>
+      <td>{{ r.keterangan or '' }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="text-center text-muted py-4">Belum ada riwayat.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div></div>
+{% endblock %}

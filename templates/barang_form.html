@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Tambah' if mode == 'tambah' else 'Ubah' }} Barang{% endblock %}
+{% block isi %}
+{% set jenis = (data.get('jenis', '') if mode == 'tambah' else b.JENIS) %}
+<div class="row justify-content-center"><div class="col-lg-6">
+<div class="card shadow-sm"><div class="card-body p-4">
+  <h5 class="mb-3">{{ 'Tambah Barang Baru' if mode == 'tambah' else 'Ubah Barang ' ~ b.kode }}</h5>
+  <form method="post">
+    {% if mode == 'tambah' %}
+    <div class="mb-3">
+      <label class="form-label">Jenis barang</label>
+      <select name="jenis" id="jenis" class="form-select" required>
+        {% for j in ['Laptop', 'HP', 'Aksesori'] %}
+        <option value="{{ j }}" {{ 'selected' if j == jenis }}>{{ j }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Kode barang</label>
+      <input name="kode" class="form-control" value="{{ data.get('kode', '') }}" placeholder="contoh: LPT-003" required>
+    </div>
+    {% else %}
+    <input type="hidden" id="jenis" value="{{ b.JENIS }}">
+    <p class="text-muted">Jenis: <strong>{{ b.JENIS }}</strong> &middot; Stok saat ini: <strong>{{ b.stok }}</strong>
+       (ubah stok lewat menu Stok)</p>
+    {% endif %}
+    <div class="mb-3">
+      <label class="form-label">Nama barang</label>
+      <input name="nama" class="form-control" value="{{ data.get('nama', '') }}" required>
+    </div>
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Harga (Rp)</label>
+        <input name="harga" type="number" min="1" class="form-control" value="{{ data.get('harga', '') }}" required>
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Stok minimum</label>
+        <input name="stok_min" type="number" min="0" class="form-control" value="{{ data.get('stok_min', 5) }}" required>
+      </div>
+    </div>
+    {% if mode == 'tambah' %}
+    <div class="mb-3">
+      <label class="form-label">Stok awal</label>
+      <input name="stok" type="number" min="0" class="form-control" value="{{ data.get('stok', '') }}" required>
+    </div>
+    {% endif %}
+    <div class="mb-3" id="grup-ram">
+      <label class="form-label">RAM (GB)</label>
+      <input name="ram" type="number" min="1" class="form-control" value="{{ data.get('ram', '') }}">
+    </div>
+    <div class="mb-3" id="grup-memori">
+      <label class="form-label">Memori (GB)</label>
+      <input name="memori" type="number" min="1" class="form-control" value="{{ data.get('memori', '') }}">
+    </div>
+    <button class="btn btn-primary">Simpan</button>
+    <a class="btn btn-link" href="{{ url_for('barang.daftar') }}">Batal</a>
+  </form>
+</div></div>
+</div></div>
+{% endblock %}
+
+{% block skrip %}
+<script>
+  const jenis = document.getElementById('jenis');
+  function atur() {
+    document.getElementById('grup-ram').style.display = jenis.value === 'Laptop' ? '' : 'none';
+    document.getElementById('grup-memori').style.display = jenis.value === 'HP' ? '' : 'none';
+  }
+  jenis.addEventListener('change', atur);
+  atur();
+</script>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Struk #{{ t.id }}{% endblock %}
+{% block isi %}
+<div class="row justify-content-center"><div class="col-md-7 col-lg-5">
+<div class="card shadow-sm"><div class="card-body p-4">
+  <div class="text-center mb-3">
+    <h5 class="mb-0">PT Maju Jaya Elektronik</h5>
+    <div class="text-muted small">Struk Penjualan</div>
+  </div>
+  <div class="small mb-3">
+    No. Transaksi: <strong>#{{ t.id }}</strong><br>
+    Waktu: {{ t.waktu|tgl }}<br>
+    Kasir: {{ t.kasir }}<br>
+    {% if t.pelanggan %}Pelanggan: {{ t.pelanggan }}{% endif %}
+  </div>
+  <table class="table table-sm">
+    <thead><tr><th>Barang</th><th class="text-end">Jml</th><th class="text-end">Subtotal</th></tr></thead>
+    <tbody>
+    {% for i in items %}
+      <tr>
+        <td>{{ i.nama or i.kode_barang }}<div class="small text-muted">{{ i.harga_satuan|rupiah }}</div></td>
+        <td class="text-end">{{ i.jumlah }}</td>
+        <td class="text-end">{{ i.subtotal|rupiah }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr class="fw-bold"><td colspan="2">Total Bayar</td><td class="text-end">{{ t.total|rupiah }}</td></tr></tfoot>
+  </table>
+  <p class="text-center text-muted small mb-3">Terima kasih atas kunjungan Anda</p>
+  <div class="d-flex gap-2 no-print">
+    <button class="btn btn-outline-secondary" onclick="window.print()">Cetak</button>
+    <a class="btn btn-primary" href="{{ url_for('penjualan.halaman') }}">Transaksi Baru</a>
+  </div>
+</div></div>
+</div></div>
+{% endblock %}

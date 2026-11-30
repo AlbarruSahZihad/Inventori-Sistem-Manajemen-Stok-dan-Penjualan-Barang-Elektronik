@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Kelola Stok{% endblock %}
+{% block isi %}
+<h4 class="mb-3">Kelola Stok</h4>
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <h6>Tambah stok (barang masuk)</h6>
+      <form method="post" action="{{ url_for('barang.stok_masuk') }}">
+        <div class="mb-3">
+          <label class="form-label">Barang</label>
+          <select name="kode" class="form-select" required>
+            {% for b in semua %}
+            <option value="{{ b.kode }}" {{ 'selected' if b.kode == kode_terpilih }}>{{ b.kode }} - {{ b.nama }} (stok {{ b.stok }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Jumlah masuk</label>
+          <input name="jumlah" type="number" min="1" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Keterangan (opsional)</label>
+          <input name="keterangan" class="form-control" placeholder="contoh: kiriman supplier">
+        </div>
+        <button class="btn btn-primary">Tambah Stok</button>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <h6>Penyesuaian stok (hasil hitung fisik)</h6>
+      <form method="post" action="{{ url_for('barang.stok_sesuaikan') }}">
+        <div class="mb-3">
+          <label class="form-label">Barang</label>
+          <select name="kode" class="form-select" required>
+            {% for b in semua %}
+            <option value="{{ b.kode }}">{{ b.kode }} - {{ b.nama }} (sistem {{ b.stok }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Stok fisik sebenarnya</label>
+          <input name="stok_fisik" type="number" min="0" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Alasan selisih</label>
+          <input name="alasan" class="form-control" placeholder="contoh: barang rusak / salah catat" required>
+        </div>
+        <button class="btn btn-warning">Sesuaikan Stok</button>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block isi %}
+<div class="page-header">
+  <div>
+    <h4>Dashboard</h4>
+    <div class="subtitle">Ringkasan aktivitas toko hari ini</div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="card kartu-angka h-100"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="text-muted small mb-1">Penjualan hari ini</div>
+          <div class="angka">{{ r.omzet_hari_ini|rupiah }}</div>
+          <div class="small text-muted mt-1"><i class="bi bi-receipt"></i> {{ r.transaksi_hari_ini }} transaksi</div>
+        </div>
+        <div class="ikon ikon-biru"><i class="bi bi-cash-coin"></i></div>
+      </div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card kartu-angka h-100"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="text-muted small mb-1">Jenis barang</div>
+          <div class="angka">{{ r.jenis }}</div>
+        </div>
+        <div class="ikon ikon-hijau"><i class="bi bi-box-seam"></i></div>
+      </div>
+    </div></div>
+  </div>
+  {% if pengguna.boleh('kelola_stok') %}
+  <div class="col-6 col-lg-3">
+    <div class="card kartu-angka h-100"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="text-muted small mb-1">Nilai total stok</div>
+          <div class="angka">{{ r.nilai_stok|rupiah }}</div>
+        </div>
+        <div class="ikon ikon-kuning"><i class="bi bi-wallet2"></i></div>
+      </div>
+    </div></div>
+  </div>
+  {% endif %}
+  <div class="col-6 col-lg-3">
+    <div class="card kartu-angka h-100"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="text-muted small mb-1">Perlu perhatian</div>
+          <div class="angka text-danger">{{ r.menipis + r.habis }}</div>
+          <div class="small text-muted mt-1">{{ r.menipis }} menipis, {{ r.habis }} habis</div>
+        </div>
+        <div class="ikon ikon-merah"><i class="bi bi-exclamation-triangle"></i></div>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card h-100"><div class="card-body p-4">
+      <h6 class="fw-bold mb-3">Penjualan 7 hari terakhir</h6>
+      <canvas id="grafik" height="150"></canvas>
+    </div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card h-100"><div class="card-body p-4">
+      <h6 class="fw-bold mb-3">Stok menipis / habis</h6>
+      {% if menipis %}
+      <table class="table table-sm align-middle mb-0">
+        <thead><tr><th>Barang</th><th class="text-end">Stok</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for b in menipis %}
+          <tr>
+            <td>{{ b.nama }}<div class="small text-muted">{{ b.kode }}</div></td>
+            <td class="text-end">{{ b.stok }}</td>
+            <td><span class="badge text-bg-{{ 'danger' if b.status() == 'habis' else 'warning' }}">{{ b.status() }}</span></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="text-center py-4">
+        <i class="bi bi-check-circle text-success fs-1"></i>
+        <p class="text-muted mb-0 mt-2">Semua stok dalam kondisi aman.</p>
+      </div>
+      {% endif %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block skrip %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  new Chart(document.getElementById('grafik'), {
+    type: 'bar',
+    data: {
+      labels: {{ label|tojson }},
+      datasets: [{
+        label: 'Penjualan (Rp)',
+        data: {{ nilai|tojson }},
+        backgroundColor: '#4f46e5',
+        borderRadius: 8,
+        maxBarThickness: 42
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { color: '#94a3b8' } },
+        x: { grid: { display: false }, ticks: { color: '#64748b' } }
+      }
+    }
+  });
+</script>
+{% endblock %}

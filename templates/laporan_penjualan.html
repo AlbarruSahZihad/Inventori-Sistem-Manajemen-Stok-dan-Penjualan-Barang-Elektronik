@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Laporan Penjualan{% endblock %}
+{% block isi %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0">Laporan Penjualan</h4>
+  <a class="btn btn-outline-secondary btn-sm no-print"
+     href="{{ url_for('laporan.penjualan_csv', dari=dari, sampai=sampai) }}">Ekspor CSV</a>
+</div>
+
+<form class="row g-2 mb-3 no-print" method="get">
+  <div class="col-auto"><input type="date" name="dari" value="{{ dari }}" class="form-control"></div>
+  <div class="col-auto"><input type="date" name="sampai" value="{{ sampai }}" class="form-control"></div>
+  <div class="col-auto"><button class="btn btn-secondary">Tampilkan</button></div>
+</form>
+
+<div class="card"><div class="table-responsive">
+<table class="table table-sm align-middle mb-0">
+  <thead class="table-light">
+    <tr><th>Waktu</th><th>No.</th><th>Kasir</th><th>Barang</th><th class="text-end">Jml</th>
+        <th class="text-end">Harga satuan</th><th class="text-end">Subtotal</th></tr>
+  </thead>
+  <tbody>
+  {% for b in baris %}
+    <tr>
+      <td>{{ b.waktu|tgl }}</td>
+      <td><a href="{{ url_for('penjualan.struk', trx_id=b.trx) }}">#{{ b.trx }}</a></td>
+      <td>{{ b.kasir }}</td>
+      <td>{{ b.nama or b.kode_barang }}</td>
+      <td class="text-end">{{ b.jumlah }}</td>
+      <td class="text-end">{{ b.harga_satuan|rupiah }}</td>
+      <td class="text-end">{{ b.subtotal|rupiah }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="text-center text-muted py-4">Tidak ada penjualan pada periode ini.</td></tr>
+  {% endfor %}
+  </tbody>
+  <tfoot class="table-light fw-bold">
+    <tr><td colspan="6" class="text-end">Total pendapatan</td><td class="text-end">{{ total|rupiah }}</td></tr>
+  </tfoot>
+</table>
+</div></div>
+{% endblock %}

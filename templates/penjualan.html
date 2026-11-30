@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Penjualan{% endblock %}
+{% block isi %}
+<div class="page-header">
+  <div>
+    <h4>Transaksi Penjualan</h4>
+    <div class="subtitle">Cari barang dan tambahkan ke keranjang</div>
+  </div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card"><div class="card-body p-4">
+      <form class="mb-3" method="get">
+        <div class="input-group">
+          <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+          <input name="q" value="{{ q }}" class="form-control border-start-0" placeholder="Cari barang (kode / nama)" autofocus>
+          <button class="btn btn-secondary">Cari</button>
+        </div>
+      </form>
+      <div class="table-responsive">
+      <table class="table table-sm align-middle mb-0">
+        <thead><tr><th>Barang</th><th class="text-end">Harga</th><th class="text-end">Stok</th><th style="width:170px"></th></tr></thead>
+        <tbody>
+        {% for b in hasil %}
+          <tr>
+            <td>
+              <div class="fw-medium">{{ b.nama }}</div>
+              <div class="small text-muted">{{ b.kode }} &middot; {{ b.get_keterangan() }}</div>
+            </td>
+            <td class="text-end fw-semibold">{{ b.harga|rupiah }}</td>
+            <td class="text-end">{{ b.stok }}</td>
+            <td>
+              {% if b.stok > 0 %}
+              <form method="post" action="{{ url_for('penjualan.tambah') }}" class="d-flex gap-1">
+                <input type="hidden" name="kode" value="{{ b.kode }}">
+                <input name="jumlah" type="number" min="1" max="{{ b.stok }}" value="1" class="form-control form-control-sm">
+                <button class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i></button>
+              </form>
+              {% else %}<span class="badge text-bg-danger">habis</span>{% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="text-center text-muted py-4">
+            <i class="bi bi-search fs-3 d-block mb-2"></i> Barang tidak ditemukan.
+          </td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card"><div class="card-body p-4">
+      <h6 class="fw-bold mb-3"><i class="bi bi-cart3 me-1"></i> Keranjang</h6>
+      {% if baris %}
+      <table class="table table-sm align-middle">
+        <tbody>
+        {% for b, jumlah, sub in baris %}
+          <tr>
+            <td>
+              <div class="fw-medium">{{ b.nama }}</div>
+              <div class="small text-muted">{{ jumlah }} x {{ b.harga|rupiah }}</div>
+            </td>
+            <td class="text-end fw-semibold">{{ sub|rupiah }}</td>
+            <td class="text-end">
+              <form method="post" action="{{ url_for('penjualan.hapus_item', i=loop.index0) }}">
+                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-x-lg"></i></button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr class="fw-bold border-top">
+            <td class="pt-3">Total</td>
+            <td class="text-end pt-3 text-primary fs-5">{{ total|rupiah }}</td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+      <form method="post" action="{{ url_for('penjualan.bayar') }}">
+        <div class="mb-2"><input name="pelanggan" class="form-control" placeholder="Nama pelanggan (opsional)"></div>
+        <button class="btn btn-success w-100 py-2 fw-semibold">
+          <i class="bi bi-cash-coin me-1"></i> Bayar &amp; Cetak Struk
+        </button>
+      </form>
+      <form method="post" action="{{ url_for('penjualan.kosongkan') }}" class="mt-2">
+        <button class="btn btn-link btn-sm text-danger p-0"><i class="bi bi-trash me-1"></i> Kosongkan keranjang</button>
+      </form>
+      {% else %}
+      <div class="text-center py-5">
+        <i class="bi bi-cart-x text-muted fs-1"></i>
+        <p class="text-muted mb-0 mt-2">Keranjang masih kosong.</p>
+      </div>
+      {% endif %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}
